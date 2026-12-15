@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import com.negk01.mentalmath.ui.theme.Motion
 import com.negk01.mentalmath.ui.theme.Radius
 import com.negk01.mentalmath.ui.theme.Spacing
@@ -45,9 +46,13 @@ fun MathQuestionCard(
                 .padding(horizontal = 20.dp, vertical = Spacing.Xl),
             contentAlignment = Alignment.Center
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 AnimatedContent(
                     targetState = questionText,
+                    modifier = Modifier.fillMaxWidth(),
                     transitionSpec = {
                         (slideInHorizontally(tween(Motion.Medium)) { width -> width / 2 } + fadeIn(tween(Motion.Medium))).togetherWith(
                             slideOutHorizontally(tween(Motion.Medium)) { width -> -width / 2 } + fadeOut(tween(Motion.Medium))
@@ -57,6 +62,13 @@ fun MathQuestionCard(
                 ) { text ->
                     Text(
                         text = text,
+                        modifier = Modifier.fillMaxWidth(),
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 18.sp,
+                            maxFontSize = questionFontSize
+                        ),
                         fontSize = questionFontSize,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,

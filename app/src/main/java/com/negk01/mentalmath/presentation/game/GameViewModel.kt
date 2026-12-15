@@ -36,6 +36,7 @@ class GameViewModel(
 ) : ViewModel() {
 
     private var currentQuestion: Question? = null
+    private var sessionQuestions: List<Question> = emptyList()
     private val roundResults = mutableListOf<RoundResult>()
 
     private var currentDifficulty: Difficulty = Difficulty.EASY
@@ -67,13 +68,15 @@ class GameViewModel(
         accumulatedRoundTimeMillis = 0L
         roundStartTimeMillis = monotonicClock.elapsedRealtime()
 
-        val firstQuestion = QuestionGenerator.generate(difficulty)
+        sessionQuestions = QuestionGenerator.generateSession(difficulty, config.totalRounds)
+        val firstQuestion = sessionQuestions.first()
         currentQuestion = firstQuestion
 
         _uiState.value = GameUiState(
             currentRound = 1,
             totalRounds = config.totalRounds,
             timeLeftSeconds = config.timePerRoundSeconds,
+            totalRoundSeconds = config.timePerRoundSeconds,
             questionText = firstQuestion.expression,
             answerInput = "",
             isPaused = false,
@@ -139,6 +142,7 @@ class GameViewModel(
 
     private fun onTimeExpired() {
         val state = _uiState.value
+        if (state.isPaused || state.isFinished || state.isInputLocked) return
         val question = currentQuestion ?: return
 
         val answer = state.answerInput.toIntOrNull() ?: 0
@@ -183,6 +187,7 @@ class GameViewModel(
 
     private fun resolveCurrentRound(consumedMillis: Long) {
         val state = _uiState.value
+        if (state.isFinished) return
         val question = currentQuestion ?: return
 
         val answer = when {
@@ -212,7 +217,8 @@ class GameViewModel(
             return
         }
 
-        val nextQuestion = QuestionGenerator.generate(currentDifficulty)
+        val nextIndex = state.currentRound
+        val nextQuestion = sessionQuestions[nextIndex]
         currentQuestion = nextQuestion
 
         roundStartTimeMillis = monotonicClock.elapsedRealtime()
@@ -245,6 +251,7 @@ class GameViewModel(
 
     private fun finishGame(completionStatus: CompletionStatus) {
         timerJob?.cancel()
+        flashJob?.cancel()
 
         val sessionResult = GameSessionResult.fromRounds(
             difficulty = currentDifficulty,
