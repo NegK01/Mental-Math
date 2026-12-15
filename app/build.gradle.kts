@@ -20,10 +20,8 @@ android {
         applicationId = "com.negk01.mentalmath"
         minSdk = 26
         targetSdk = 37
-        versionCode = 15
-        versionName = "1.8.0"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = 16
+        versionName = "1.9.0"
     }
 
     buildTypes {
@@ -70,12 +68,5 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
 
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.ui.test.junit4)
-
     debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
 }
